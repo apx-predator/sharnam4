@@ -16,7 +16,7 @@ before_script:
   - python3 -m venv .venv
   - source .venv/bin/activate
   - pip install -r requirements.txt
-  - ansible-galaxy collection install -r collections/requirements.yml
+  - ansible-galaxy collection install -r collections/requirements.yaml
   - echo "$ANSIBLE_VAULT_PASSWORD" > .vault_pass
   - chmod 600 .vault_pass
 
