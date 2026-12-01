@@ -1,0 +1,24 @@
+
+
+plugin: netbox.netbox.nb_inventory
+api_endpoint: http://192.168.100.125:8000
+token: "nbt_Sr5vAi0Qzpgp.SHMMwHG1WdNxMoGgtvbu5nsLqdu1vKdvjwVZb1Yt"
+######## !vault |
+  ######## 353836303533303463386234353064643331
+validate_certs: False
+
+config_context: true
+interfaces: true
+
+group_by:
+ - device_roles
+ - platforms
+ - sites
+
+query_filter:
+ - status: active
+ - has_primary_ip: 'true'
+
+compose:
+ ansible_host: primary_ip4.address | ansible.utils.ipaddr('address')
+ ansible_network_os: cisco.ios.ios

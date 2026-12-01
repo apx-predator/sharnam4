@@ -1,0 +1,7 @@
+ansible_connection: ansible.netcommon.netconf
+ansible_network_os: cisco.ios.ios
+ansible_port: 830
+ansible_user: "yusufnje"
+ansible_password: "5uIfR8Pc&zT0#"
+netbox_url: "http://192.168.100.125:8000"
+netbox_token: "nbt_Sr5vAi0Qzpgp.SHMMwHG1WdNxMoGgtvbu5nsLqdu1vKdvjwVZb1Yt"

@@ -1,0 +1,11 @@
+---
+
+netbox_token: "{{ vault_netbox_token }}"
+api_endpoint: "{{vault_api_endpoint}}"
+ansible_network_os: "cisco.ios.ios"
+ansible_connection: "ansible.netcommon.netconf"
+ansible_port: 830
+ansible_network_cli_ssh_type: "paramiko"
+ansible_paramiko_look_for_keys: false
+ansible_user: "yusufnje"
+ansible_password: "5uIfR8Pc&zT0#"

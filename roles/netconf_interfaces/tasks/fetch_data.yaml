@@ -1,0 +1,43 @@
+---
+- name: Query NetBox GraphQL for device interfaces
+  ansible.builtin.uri:
+    url: http://192.168.100.125:8000/graphql/
+    method: POST
+    headers:
+      Authorization: "Bearer nbt_Sr5vAi0Qzpgp.SHMMwHG1WdNxMoGgtvbu5nsLqdu1vKdvjwVZb1Yt "
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        query ($device_name: String!) {
+          device_list(filters: {name: {exact: $device_name}}) {
+            name
+            interfaces(
+             filters: {ip_addresses: {address: {is_null: false}}, mgmt_only: {i_contains: false}}
+            ) {
+              name
+              description
+              enabled
+              mgmt_only
+              ip_addresses {
+                address
+              }
+            }
+          }
+        }
+      variables:
+        device_name: "{{ inventory_hostname }}"
+  delegate_to: localhost
+  register: gql_result
+
+- name: Store clean interface list as host fact
+  ansible.builtin.set_fact:
+    netbox_interfaces: "{{ gql_result.json.data.device_list[0].interfaces | default([]) }}"
+
+- name: Show the fetched interfaces
+  ansible.builtin.debug:
+    var: netbox_interfaces
+
+- name: Show interface names only
+  ansible.builtin.debug:
+    msg: "Device {{ inventory_hostname }} has interfaces: {{ netbox_interfaces | map(attribute='name') | list }}"

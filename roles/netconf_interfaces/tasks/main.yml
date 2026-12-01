@@ -1,0 +1,29 @@
+#SPDX-License-Identifier: MIT-0
+---
+- name: Debug connection variables
+  ansible.builtin.debug:
+    msg:
+      host: "{{ ansible_host | default('UNDEFINED') }}"
+      user: "{{ ansible_user | default('UNDEFINED') }}"
+      pass_length: "{{ ansible_password | default('') | length }}"
+      conn: "{{ ansible_connection | default('UNDEFINED') }}"
+      ssh_type: "{{ ansible_network_cli_ssh_type | default('UNDEFINED') }}"
+
+
+# tasks file for roles/netconf_interfaces
+- name: Step 1 - Fetch interface intent from NetBox GraphQL
+  ansible.builtin.include_tasks:
+    file: fetch_data.yaml
+    apply:
+      tags:
+        - fetch
+  tags:
+    - fetch
+    - always
+  
+
+- name: Step 2 - Deploy via NETCONF and Validate via CLI
+  ansible.builtin.include_tasks: deploy_and_validate.yaml
+  #when: netbox_interfaces | length > 0
+  tags: interface_deploy
+  

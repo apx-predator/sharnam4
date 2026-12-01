@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/netconf_interfaces
+interface_enabled: true
+interface_mtu: 1500
+
+excluded_interfaces:
+ - GigabitEthernet1/0/1
+ - Management0
+
+netconf_confirm_timeout: 60

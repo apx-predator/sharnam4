@@ -1,0 +1,55 @@
+<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+    <interface>
+      {% for iface in netbox_interfaces | default([]) %}
+      {% if iface.name not in (excluded_interfaces | default([])) and not iface.mgmt_only %}
+      {% set if_type = iface.name | regex_replace('^([A-Za-z-]+)([0-9/]+)$', '\\1') %}
+      {% set if_num = iface.name | regex_replace('^([A-Za-z-]+)([0-9/]+)$', '\\2') %}
+      {% set raw_type = iface.name | regex_replace('^([A-Za-z-]+)([0-9/]+)$', '\\1') %}
+      {% set if_num   = iface.name | regex_replace('^([A-Za-z-]+)([0-9/]+)$', '\\2') %}
+      {% set type_map = {
+        'loopback': 'Loopback',
+        'gigabitethernet': 'GigabitEthernet',
+        'tengigabitethernet': 'TenGigabitEthernet',
+        'vlan': 'Vlan',
+        'port-channel': 'Port-channel'
+      } %}
+      {% set if_type = type_map.get(raw_type | lower, raw_type[:1] | upper ~ raw_type[1:]) %}
+      <{{ if_type }}>
+        <name>{{ if_num }}</name>
+        {% if iface.description %}
+        <description>{{ iface.description }}</description>
+        {% endif %}
+
+        {% if iface.enabled %}
+        <shutdown xmlns:nc="urn:ietf:params:xml:ns:netconf:base:1.0" nc:operation="remove"/>
+        {% else %}
+        <shutdown/>
+        {% endif %}
+
+        {% if iface.ip_addresses | length > 0 %}
+        <ip>
+          <address>
+            {% for ip in iface.ip_addresses %}
+            {% if loop.first %}
+            <primary>
+              <address>{{ ip.address | ansible.utils.ipaddr('address') }}</address>
+              <mask>{{ ip.address | ansible.utils.ipaddr('netmask') }}</mask>
+            </primary>
+            {% else %}
+            <secondary>
+              <address>{{ ip.address | ansible.utils.ipaddr('address') }}</address>
+              <mask>{{ ip.address | ansible.utils.ipaddr('netmask') }}</mask>
+              <secondary/>
+            </secondary>
+            {% endif %}
+            {% endfor %}
+          </address>
+        </ip>
+        {% endif %}
+      </{{ if_type }}>
+      {% endif %}
+      {% endfor %}
+    </interface>
+  </native>
+</config>

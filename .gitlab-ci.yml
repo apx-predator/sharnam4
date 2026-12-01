@@ -1,0 +1,46 @@
+stages:
+ - lint
+ - dry_run
+ - deploy
+
+variables:
+  ANSIBLE_CONFIG: "./ansible.cfg"
+  ANSIBLE_FORCE_COLOR: "true"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip
+
+before_script:
+  - python3 -m venv .venv
+  - source .venv/bin/activate
+  - pip install -r requirements.txt
+  - ansible-galaxy collection install -r collections/requirements.yml
+  - echo "$ANSIBLE_VAULT_PASSWORD" > .vault_pass
+  - chmod 600 .vault_pass
+
+after_script:
+  - rm -f .vault_pass
+
+syntax_check:
+  stage: lint
+  script:
+    - ansible-playbook site.yaml --syntax-check
+
+netbox_dry_run:
+  stage: dry_run
+  script:
+    - ansible-playbook site.yaml --tags "fetch" --check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+deploy_network:
+  stage: deploy
+  script:
+    - ansible-playbook site.yaml
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual   # Require a manual click in GitLab before pushing to switches (change to 'on_success' for full auto-deploy)
+      

@@ -1,0 +1,57 @@
+---
+- name: Pre-Check - Parse interface operational state via CLI
+  ansible.utils.cli_parse:
+    command: "show ip interface brief"
+    parser:
+      name: ansible.netcommon.pyats
+      os: iosxe
+  register: pre_int_state
+  vars:
+    ansible_connection: ansible.netcommon.network_cli
+    ansible_port: 22
+
+- ansible.builtin.debug:
+    msg: "{{ lookup('template', 'interfaces.j2') }}"
+
+
+- name: Push NETCONF config and validate over CLI
+  block:
+    - name: Push interface config to running datastore (with automatic backup)
+      ansible.netcommon.netconf_config:
+        target: running
+        content: "{{ lookup('template', 'interfaces.j2') }}"
+        backup: yes
+      register: netconf_push
+
+    - name: Post-Check - Parse interface operational state via CLI
+      ansible.utils.cli_parse:
+        command: "show ip interface brief"
+        parser:
+          name: ansible.netcommon.pyats
+      register: post_int_state
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_port: 22
+
+    - name: Assert every enabled NetBox interface is UP/UP in CLI
+      ansible.builtin.assert:
+        that:
+          - post_int_state.parsed.interface[item.name].status == 'up'
+          - post_int_state.parsed.interface[item.name].protocol == 'up'
+        fail_msg: "Interface {{ item.name }} failed operational check! Rolling back."
+      loop: "{{ netbox_interfaces }}"
+      when:
+        - item.enabled
+        - item.name not in excluded_interfaces
+        - not item.mgmt_only
+
+  rescue:
+    - name: Rollback running config from pre-change backup
+      ansible.netcommon.netconf_config:
+        content: "{{ lookup('file', netconf_push.backup_path) }}"
+        default_operation: replace
+      when: netconf_push.backup_path is defined
+
+    - name: Abort play and report rollback
+      ansible.builtin.fail:
+        msg: "Validation failed on {{ inventory_hostname }}. NETCONF configuration rolled back."

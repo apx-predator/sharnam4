@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/netconf_interfaces
+- name: Save running configuration
+  ansible.netcommon.netconf_rpc:
+    rpc: save-config
+    xmlns: "http://cisco.com"

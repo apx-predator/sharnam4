@@ -1,0 +1,12 @@
+---
+- name: Configure and Validate IOS-XE Interfaces
+  hosts: platforms_cisco_iosxe
+  gather_facts: no
+  serial: 1                 
+  max_fail_percentage: 0    #  stop everything if 1 device fails
+  vars_files:
+   - group_vars/all/vars.yml
+   - group_vars/all/vault.yml
+
+  roles:
+    - netconf_interfaces
