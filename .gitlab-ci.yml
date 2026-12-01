@@ -17,11 +17,11 @@ before_script:
   - source .venv/bin/activate
   - pip install -r requirements.txt
   - ansible-galaxy collection install -r collections/requirements.yaml -p ./collections
-  - echo "$ANSIBLE_VAULT_PASSWORD" > .vault_pass
-  - chmod 600 .vault_pass
+  #- echo "$ANSIBLE_VAULT_PASSWORD" > .vault_pass
+ # - chmod 600 .vault_pass
 
 after_script:
-  - rm -f .vault_pass
+ # - rm -f .vault_pass
 
 syntax_check:
   stage: lint
